@@ -1,6 +1,6 @@
 import { tr } from "@/i18n";
 /**
- * CheckIt 前端共享类型定义。
+ * 刀疤备忘录 前端共享类型定义。
  * 与 Rust 侧 models 中的 serde 结构一一对应（snake_case 字段）。
  */
 
@@ -24,6 +24,7 @@ export interface Task {
   id: number;
   title: string;
   description: string;
+  source_url?: string | null;
   category_id: number | null;
   priority: Priority;
   status: TaskStatus;
@@ -77,6 +78,7 @@ export interface AppState {
 export interface TaskInput {
   title: string;
   description: string;
+  source_url?: string | null;
   category_id: number | null;
   priority: Priority;
   due_at: string | null;

@@ -82,7 +82,7 @@ export default function ReminderApp() {
       <header className="flex items-center gap-3 border-b border-[var(--glass-border)] px-5 py-4">
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent-text)]"><BellRing size={21} /></div>
         <div className="min-w-0 flex-1">
-          <div className="text-[11px] font-medium tracking-wide text-[var(--text-secondary)]">{tr("CheckIt · 任务提醒")}</div>
+          <div className="text-[11px] font-medium tracking-wide text-[var(--text-secondary)]">{tr("刀疤备忘录 · 任务提醒")}</div>
           <h1 id="reminder-title" className="text-base font-semibold">{tr("该关注一下你的任务了")}</h1>
         </div>
         <button type="button" aria-label={tr("关闭提醒")} disabled={busy} onClick={() => void dismiss()}

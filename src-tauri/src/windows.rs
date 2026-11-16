@@ -977,14 +977,15 @@ pub fn open_manager(app: &AppHandle) -> tauri::Result<()> {
         return Ok(());
     }
 
-    let win = WebviewWindowBuilder::new(app, "manager", WebviewUrl::App("index.html".into()))
-        .title("CheckIt - 任务管理")
+    let builder = WebviewWindowBuilder::new(app, "manager", WebviewUrl::App("index.html".into()))
+        .title("刀疤备忘录 - 任务管理")
         .inner_size(880.0, 620.0)
         .min_inner_size(760.0, 520.0)
         .resizable(true)
         .decorations(true)
-        .center()
-        .build()?;
+        .center();
+    let builder = if let Some(path) = crate::storage::webview_directory() { builder.data_directory(path) } else { builder };
+    let win = builder.build()?;
 
     // 管理窗口也可应用玻璃效果（Mica / Acrylic）
     let settings=app.state::<crate::commands::CheckItState>().db.load_settings().unwrap_or_default();
@@ -1017,8 +1018,8 @@ pub fn show_widget(app: &AppHandle) -> tauri::Result<()> {
         .try_state::<crate::commands::CheckItState>()
         .and_then(|s| s.db.load_settings().ok())
         .unwrap_or_default();
-    let win = WebviewWindowBuilder::new(app, "widget", WebviewUrl::App("index.html".into()))
-        .title("CheckIt")
+    let builder = WebviewWindowBuilder::new(app, "widget", WebviewUrl::App("index.html".into()))
+        .title("刀疤备忘录")
         .inner_size(DEFAULT_WIDTH, DEFAULT_HEIGHT)
         .min_inner_size(EXPANDED_MIN_W, EXPANDED_MIN_H)
         .resizable(true)
@@ -1029,8 +1030,9 @@ pub fn show_widget(app: &AppHandle) -> tauri::Result<()> {
         .always_on_top(settings.always_on_top)
         .skip_taskbar(true)
         .accept_first_mouse(true)
-        .center()
-        .build()?;
+        .center();
+    let builder = if let Some(path) = crate::storage::webview_directory() { builder.data_directory(path) } else { builder };
+    let win = builder.build()?;
     restore_widget_geometry_inner(app)?;
     setup_widget_events(app);
     if current_mode(app) == WidgetMode::Docked {
@@ -1164,11 +1166,10 @@ pub fn apply_glass_effect(window: &tauri::WebviewWindow, enabled: bool) {
     }
 }
 
-fn glass_effect_enabled(label: &str, _mode: WidgetMode, requested: bool) -> bool {
-    // 无边框悬浮窗只由 WebView 绘制背景。Acrylic 的合成底板在部分
-    // Windows/DPI 组合下仍会越过圆弧边缘；窗口区域与 CSS 圆角不能可靠消除它。
-    // 管理窗口继续使用原生玻璃；悬浮窗背景由前端统一绘制。
-    requested && label != "widget"
+fn glass_effect_enabled(_label: &str, _mode: WidgetMode, _requested: bool) -> bool {
+    // 已移除不可靠的玻璃/透明度界面选项，统一使用不透明背景。
+    // 保留历史设置字段，兼容已有数据库和备份；不再启用原生 Acrylic。
+    false
 }
 
 /// 当前本地时间描述（托盘提示等场景备用）
@@ -1185,7 +1186,7 @@ mod tests {
         assert!(!glass_effect_enabled("widget", WidgetMode::Docked, true));
         assert!(!glass_effect_enabled("widget", WidgetMode::Expanded, true));
         assert!(!glass_effect_enabled("widget", WidgetMode::Collapsed, true));
-        assert!(glass_effect_enabled("manager", WidgetMode::Docked, true));
+        assert!(!glass_effect_enabled("manager", WidgetMode::Docked, true));
     }
 
     #[test]

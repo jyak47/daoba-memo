@@ -1,8 +1,8 @@
 {
   "name": "checkit",
   "private": true,
-  "version": "0.6.0",
-  "description": "Check it. Get it done. 玻璃态桌面任务管理与截止时间提醒工具",
+  "version": "0.9.0",
+  "description": "刀疤备忘录：网页与微信内容导入、桌面待办与时间提醒",
   "type": "module",
   "engines": {
     "node": ">=22.12"

@@ -1,4 +1,4 @@
-import { useI18n } from "@/i18n";
+import { tr, useI18n } from "@/i18n";
 /**
  * 任务列表项：悬浮窗与管理窗口共用。
  * compact 模式用于悬浮窗（更紧凑，点击不展开详情）。
@@ -10,6 +10,10 @@ import type { Task } from "@/types";
 import { Checkbox } from "@/components/ui/Checkbox";
 import CountdownBadge from "@/components/shared/CountdownBadge";
 import { formatDueLocal } from "@/utils/time";
+
+import { useState } from "react";
+import { ExternalLink } from "lucide-react";
+import { api } from "@/services/api";
 
 interface TaskListItemProps {
   task: Task;
@@ -24,6 +28,7 @@ export default function TaskListItem({ task, now, compact = false, onEdit }: Tas
   const category = task.category_id !== null
     ? state.categories.find((c) => c.id === task.category_id)
     : null;
+  const [linkError,setLinkError] = useState("");
   const completed = task.status === "completed";
 
   const toggle = async (checked: boolean) => {
@@ -78,6 +83,8 @@ export default function TaskListItem({ task, now, compact = false, onEdit }: Tas
         )}
       </div>
 
+      {task.source_url && <button type="button" title={tr("查看原文网页")} aria-label={tr("查看原文网页")} className="shrink-0 rounded-lg p-1.5 text-[var(--accent-text)] hover:bg-[var(--accent-soft)]" onDoubleClick={e=>e.stopPropagation()} onClick={()=>{setLinkError("");void api.openArticle(task.source_url!).catch(e=>setLinkError(String(e)));}}><ExternalLink size={14}/></button>}
+      {linkError && <span role="alert" className="max-w-40 text-xs text-[var(--urgent-text)]">{linkError}</span>}
       <div className="flex shrink-0 flex-col items-end">
         <CountdownBadge dueAt={task.due_at} now={now} completed={completed} />
         {!compact && task.due_at && (

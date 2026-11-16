@@ -44,6 +44,7 @@ fn input(title: &str, due: Option<&str>, reminders: Vec<i64>) -> TaskInput {
     TaskInput {
         title: title.into(),
         description: "测试描述".into(),
+        source_url: None,
         category_id: None,
         priority: Priority::High,
         due_at: due.map(|s| s.into()),
@@ -185,6 +186,7 @@ fn delete_category_keeps_tasks() {
             &TaskInput {
                 title: "归属任务".into(),
                 description: "".into(),
+                source_url: None,
                 category_id: Some(cat.id),
                 priority: Priority::Medium,
                 due_at: None,
@@ -562,7 +564,7 @@ fn migrates_v1_database_to_current_preserving_data() {
         .unwrap();
     drop(conn);
     assert_eq!(cols, 4, "v2 新列必须全部存在");
-    assert_eq!(version, 6, "必须记录最新迁移版本");
+    assert_eq!(version, 7, "必须记录最新迁移版本");
 
     // 迁移幂等：再次打开不重复迁移
     drop(db);
@@ -671,7 +673,7 @@ fn migrates_v2_events_to_v3_submitted_without_data_loss() {
         let version: i64 = conn
             .query_row("SELECT MAX(version) FROM schema_migrations", [], |r| r.get(0))
             .unwrap();
-        assert_eq!(version, 6);
+        assert_eq!(version, 7);
     }
 
     // 迁移幂等
@@ -774,4 +776,43 @@ fn language_is_persisted_and_does_not_change_tasks() {
  db.apply_settings_patch(&SettingsPatch{language:Some("en".into()),..Default::default()}).unwrap();drop(db);
  let db=Database::open(&path).unwrap();assert_eq!(db.load_settings().unwrap().language,"en");
  assert_eq!(serde_json::to_value(db.get_app_state().unwrap().categories).unwrap(),before);
+}
+#[test]
+fn article_link_roundtrips_updates_and_survives_backup_restore() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("article.db");
+    let db = Database::open(&path).unwrap();
+    let mut draft = input("期刊征稿", Some("2027-01-15T15:59:00Z"), vec![0, 86400]);
+    draft.source_url = Some("https://mp.weixin.qq.com/s/original".into());
+    let task = db.create_task(&draft).unwrap();
+    drop(db);
+    let db = Database::open(&path).unwrap();
+    assert_eq!(db.get_task(task.id).unwrap().source_url, draft.source_url);
+    let backup = db.create_backup(&dir.path().join("backups"), "manual").unwrap();
+    draft.source_url = Some("https://mp.weixin.qq.com/s/updated".into());
+    db.update_task(task.id, &draft).unwrap();
+    assert_eq!(db.get_task(task.id).unwrap().source_url, draft.source_url);
+    db.restore_backup(&backup, &dir.path().join("backups")).unwrap();
+    assert_eq!(db.get_task(task.id).unwrap().source_url.as_deref(), Some("https://mp.weixin.qq.com/s/original"));
+    draft.source_url = Some("javascript:alert(1)".into());
+    assert!(db.update_task(task.id, &draft).is_err());
+    assert!(db.create_task(&draft).is_err());
+}
+
+#[test]
+fn v6_upgrade_preserves_tasks_and_creates_safety_backup() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("old.db");
+    let db = Database::open(&path).unwrap();
+    let old = db.create_task(&input("原有任务", None, vec![])).unwrap();
+    db.conn.lock().execute_batch("ALTER TABLE tasks DROP COLUMN source_url; DELETE FROM schema_migrations WHERE version=7;").unwrap();
+    drop(db);
+    let db = Database::open(&path).unwrap();
+    let restored = db.get_task(old.id).unwrap();
+    assert_eq!(restored.title, old.title);
+    assert!(restored.source_url.is_none());
+    assert_eq!(std::fs::read_dir(dir.path().join("backups")).unwrap().count(), 1);
+    drop(db);
+    assert!(Database::open(&path).is_ok());
+    assert_eq!(std::fs::read_dir(dir.path().join("backups")).unwrap().count(), 1);
 }

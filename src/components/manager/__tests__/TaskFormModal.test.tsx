@@ -155,3 +155,19 @@ describe("TaskFormModal 自定义提醒", () => {
     expect(input.reminders).toEqual([600, 3600]);
   });
 });
+
+it("导入草稿只有点击保存才创建任务，并携带原文与截止时间", async () => {
+  const draft={title:"期刊专题征稿",description:"联系邮箱：editor@example.org",source_url:"https://mp.weixin.qq.com/s/test",dueInput:"2027-01-15T23:59"};
+  render(<TaskFormModal task={null} initialDraft={draft} onClose={()=>{}}/>);
+  expect(mocks.createTask).not.toHaveBeenCalled();
+  expect(screen.getByPlaceholderText(t.task.titlePlaceholder)).toHaveProperty("value",draft.title);
+  await userEvent.click(screen.getByRole("button",{name:t.task.save}));
+  expect(mocks.createTask).toHaveBeenCalledWith(expect.objectContaining({title:draft.title,source_url:draft.source_url,due_at:new Date(draft.dueInput).toISOString()}));
+});
+
+it("编辑已有文章任务保留原文链接与精确截止时间", async () => {
+  const task=makeTask({source_url:"https://mp.weixin.qq.com/s/existing",due_at:"2027-01-01T10:15:37Z"});
+  render(<TaskFormModal task={task} onClose={()=>{}}/>);
+  await userEvent.click(screen.getByRole("button",{name:t.task.save}));
+  expect(mocks.updateTask).toHaveBeenCalledWith(task.id,expect.objectContaining({source_url:task.source_url,due_at:task.due_at}));
+});

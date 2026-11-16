@@ -138,9 +138,7 @@ pub fn check_reminders_now(state: tauri::State<CheckItState>) -> Result<(), Stri
 
 #[tauri::command]
 pub fn get_db_path(app: AppHandle) -> Result<String, String> {
-    let dir = app
-        .path()
-        .app_data_dir()
+    let dir = crate::storage::data_directory(&app)
         .map_err(|e| format!("无法获取数据目录: {e}"))?;
     Ok(dir.join("checkit.db").to_string_lossy().to_string())
 }

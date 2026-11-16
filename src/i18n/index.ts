@@ -22,7 +22,7 @@ export function errorText(error: unknown): string {
   const text = error instanceof Error ? error.message : String(error);
   if (language !== "en" || !/\p{Script=Han}/u.test(text)) return text;
   if (en[text]) return en[text];
-  console.error("CheckIt operation failed:", error);
+  console.error("刀疤备忘录 operation failed:", error);
   return "The operation failed. Please retry. Technical details are available in the application log.";
 }
 function translateObject<T extends object>(source: T): T {

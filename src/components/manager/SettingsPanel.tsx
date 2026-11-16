@@ -98,22 +98,6 @@ export default function SettingsPanel() {
               ))}
             </div>
           </Row>
-          <Row label={t.settings.glass} hint={t.settings.glassHint}>
-            <Toggle label={t.settings.glass} checked={s.glass_enabled} onChange={(v) => set({ glass_enabled: v })} />
-          </Row>
-          <Row label={t.settings.glassOpacity} hint={tr("悬浮面板始终使用不透明底色，以保持圆角完整和文字清晰。")}>
-            <input
-              type="range"
-              aria-label={t.settings.glassOpacity}
-              disabled={!s.glass_enabled}
-              min={0.05}
-              max={0.6}
-              step={0.05}
-              value={s.glass_opacity}
-              onChange={(e) => set({ glass_opacity: Number(e.target.value) })}
-              className="w-32 accent-[var(--accent)]"
-            />
-          </Row>
         </div>
       </section>
 

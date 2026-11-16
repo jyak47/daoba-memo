@@ -3,6 +3,8 @@
 pub mod commands;
 mod navigation;
 mod updates;
+mod articles;
+mod storage;
 mod backups;
 pub mod database;
 pub mod diagnostics;
@@ -151,6 +153,12 @@ fn dispatch_action(
 
 /// 应用主入口
 pub fn run() {
+    let mut context = tauri::generate_context!();
+    if let Some(directory) = storage::webview_directory() {
+        for window in &mut context.config_mut().app.windows {
+            window.data_directory = Some(directory.clone());
+        }
+    }
     tauri::Builder::default()
         // 产品策略：单实例。必须最先注册，第二实例会在插件 setup 阶段
         // 转发唤醒请求并退出，不进入应用 setup（数据库迁移/托盘/调度器）。
@@ -175,12 +183,12 @@ pub fn run() {
         ))
         .setup(|app| {
             // 诊断日志：先于数据库/调度器初始化，确保失败能够落盘并保留 HRESULT。
-            if let Ok(log_dir) = app.path().app_log_dir() {
+            if let Ok(log_dir) = storage::log_directory(app.handle()) {
                 diagnostics::init(&log_dir);
             }
 
-            // 数据库：写入系统应用数据目录
-            let data_dir = app.path().app_data_dir()?;
+            // 便携版使用 exe 旁边的 Data；安装版沿用系统应用数据目录。
+            let data_dir = storage::data_directory(app.handle())?;
             let db = Database::open(&data_dir.join("checkit.db"))
                 .map_err(|e| std::io::Error::new(std::io::ErrorKind::Other, e.to_string()))?;
             db.ensure_default_categories()
@@ -217,10 +225,12 @@ pub fn run() {
             // 避免增加提醒窗口后更容易遇到“state not managed”的初始化竞争。
             let _ = app.emit("data-changed", serde_json::json!({ "entity": "settings" }));
 
-            log::info!("CheckIt 初始化完成");
+            log::info!("刀疤备忘录 初始化完成");
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            articles::fetch_wechat_article,
+            articles::open_article,
             commands::get_app_state,
             commands::get_deleted_tasks,
             commands::restore_task,
@@ -259,6 +269,6 @@ pub fn run() {
             commands::widget_get_mode,
             commands::quit_app,
         ])
-        .run(tauri::generate_context!())
-        .expect("CheckIt 启动失败");
+        .run(context)
+        .expect("刀疤备忘录 启动失败");
 }

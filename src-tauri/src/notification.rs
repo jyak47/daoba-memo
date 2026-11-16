@@ -61,7 +61,7 @@ impl SystemNotificationTransport {
     pub fn from_identifier(identifier: &str) -> Self {
         let app_id = std::env::current_exe()
             .ok()
-            .filter(|exe| !Self::is_dev_binary(exe))
+            .filter(|exe| !Self::is_dev_binary(exe) && crate::storage::portable_root().is_none())
             .map(|_| identifier.to_string());
         Self::new(app_id)
     }

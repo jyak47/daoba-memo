@@ -118,7 +118,7 @@ export default function App() {
 function DataProviderInner({ label }: { label: string }) {
   useI18n();
   return (
-    <ThemeProvider allowGlass={label === "manager"}>
+    <ThemeProvider allowGlass={false}>
       <NowProvider>
         {label === "reminder" ? <ReminderApp /> : (
           <DataGate>{label === "manager" ? <ManagerApp /> : <WidgetApp />}</DataGate>

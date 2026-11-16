@@ -30,3 +30,10 @@ npm-debug.log*
 # 本地环境
 .env
 .env.*
+
+# Portable output and personal databases must never be committed.
+portable-dist/
+Data/
+*.db
+*.db-shm
+*.db-wal

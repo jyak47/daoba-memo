@@ -46,7 +46,7 @@ export default function BackupPanel({autoEnabled,keep,onChange}:{autoEnabled?:bo
       </select>
     </label>
     {!confirm ? <button className={`${style} mt-2`} disabled={busy||!selected} onClick={()=>setConfirm(true)}>{tr("恢复所选备份…")}</button> : <div className="mt-3 rounded-lg border border-[var(--glass-border)] p-3">
-      <p>{tr("恢复将替换当前任务、设置和提醒记录，并重启 CheckIt。恢复前会保存当前数据的保险备份。确定恢复")}{selected}？</p>
+      <p>{tr("恢复将替换当前任务、设置和提醒记录，并重启 刀疤备忘录。恢复前会保存当前数据的保险备份。确定恢复")}{selected}？</p>
       <div className="mt-2 flex gap-2"><button className={style} disabled={busy} onClick={()=>void run(async()=>{setMessage(tr("正在恢复，应用即将重启…"));await api.restoreBackup(selected);})}>{tr("确认恢复并重启")}</button><button className={style} disabled={busy} onClick={()=>setConfirm(false)}>{tr("取消")}</button></div>
     </div>}
     <p role="status" className="mt-2 text-[var(--text-secondary)]">{busy ? tr("正在处理，请稍候…") : message}</p>

@@ -4,9 +4,7 @@ use std::path::PathBuf;
 use tauri::{AppHandle, Manager};
 
 fn directory(app: &AppHandle) -> Result<PathBuf, String> {
-    Ok(app
-        .path()
-        .app_data_dir()
+    Ok(crate::storage::data_directory(app)
         .map_err(|e| e.to_string())?
         .join("backups"))
 }

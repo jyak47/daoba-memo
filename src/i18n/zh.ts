@@ -4,7 +4,7 @@
  */
 export const t = {
   app: {
-    name: "CheckIt",
+    name: "刀疤备忘录",
     slogan: "Check it. Get it done.",
   },
   widget: {
@@ -15,7 +15,7 @@ export const t = {
     alwaysOnTop: "窗口置顶",
     collapse: "收起",
     expand: "展开",
-    quit: "退出 CheckIt",
+    quit: "退出 刀疤备忘录",
     hideToTray: "隐藏到托盘",
     stats: {
       pending: "待办",
@@ -107,7 +107,7 @@ export const t = {
     behavior: "行为",
     alwaysOnTop: "悬浮窗始终置顶",
     closeToTray: "关闭窗口时隐藏到托盘",
-    closeToTrayHint: "关闭后 CheckIt 将在后台继续提醒；取消勾选则直接退出程序",
+    closeToTrayHint: "关闭后 刀疤备忘录 将在后台继续提醒；取消勾选则直接退出程序",
     edgeDock: "拖到屏幕边缘时收纳",
     edgeDockHint: "拖到屏幕边缘松手后收纳为小圆圈，单击圆圈恢复面板；关闭后始终保留完整面板",
     launchAtLogin: "开机自动启动",
@@ -147,11 +147,11 @@ export const t = {
     retry: "重试",
   },
   tray: {
-    open: "打开 CheckIt",
+    open: "打开 刀疤备忘录",
     addTask: "添加任务",
     manager: "任务管理",
     pin: "窗口置顶",
     settings: "设置",
-    quit: "退出 CheckIt",
+    quit: "退出 刀疤备忘录",
   },
 } as const;

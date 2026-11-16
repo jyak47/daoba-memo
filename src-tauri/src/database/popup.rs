@@ -25,6 +25,7 @@ mod tests {
         TaskInput {
             title: "弹窗验收".into(),
             description: String::new(),
+            source_url: None,
             category_id: None,
             priority: Priority::Medium,
             due_at: Some("2030-01-01T00:00:00Z".into()),
@@ -49,7 +50,7 @@ mod tests {
         db.enqueue_popup(
             &action,
             &NotificationContent {
-                title: "CheckIt".into(),
+                title: "刀疤备忘录".into(),
                 body: title.into(),
             },
         )
@@ -76,7 +77,7 @@ mod tests {
         db.enqueue_popup(
             &action,
             &NotificationContent {
-                title: "CheckIt".into(),
+                title: "刀疤备忘录".into(),
                 body: "重复".into(),
             },
         )
@@ -92,7 +93,7 @@ mod tests {
             .enqueue_popup(
                 &action,
                 &NotificationContent {
-                    title: "CheckIt".into(),
+                    title: "刀疤备忘录".into(),
                     body: "不能再弹".into(),
                 },
             )

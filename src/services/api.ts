@@ -17,6 +17,8 @@ async function invoke<T>(cmd: string, payload?: Record<string, unknown>): Promis
 }
 
 export const api = {
+  fetchWechatArticle: (url: string) => invoke<string>("fetch_wechat_article", {url}),
+  openArticle: (url: string) => invoke<void>("open_article", {url}),
   getDeletedTasks: () => invoke<{task:Task;deleted_at:string}[]>("get_deleted_tasks"),
   restoreTask: (id:number) => invoke<void>("restore_task",{id}),
   getBackupStatus: () => invoke<BackupStatus>("get_backup_status"),

@@ -1,4 +1,4 @@
-import { useI18n } from "@/i18n";
+import { tr, useI18n } from "@/i18n";
 /**
  * 任务新建 / 编辑表单：标题、描述、分类、优先级、截止时间、多级提醒。
  *
@@ -11,7 +11,7 @@ import { useI18n } from "@/i18n";
  */
 
 import { useRef, useState } from "react";
-import { Trash2 } from "lucide-react";
+import { Trash2, ExternalLink } from "lucide-react";
 import { useAppData } from "@/hooks/useAppData";
 import { t } from "@/i18n";
 import type { Priority, Task, TaskInput } from "@/types";
@@ -20,7 +20,11 @@ import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Buttons";
 import { ReminderPicker } from "@/components/ui/ReminderPicker";
 
+import { api } from "@/services/api";
+import { normalizeArticleUrl, type ArticleDraft } from "@/utils/articleImport";
+
 interface TaskFormModalProps {
+  initialDraft?: ArticleDraft;
   /** null = 新建 */
   task: Task | null;
   onClose: () => void;
@@ -29,14 +33,15 @@ interface TaskFormModalProps {
 
 const PRIORITIES: Priority[] = ["high", "medium", "low"];
 
-export default function TaskFormModal({ task, onClose, notice }: TaskFormModalProps) {
+export default function TaskFormModal({ task, onClose, notice, initialDraft }: TaskFormModalProps) {
   useI18n();
   const { state, createTask, updateTask, deleteTask } = useAppData();
-  const [title, setTitle] = useState(task?.title ?? "");
-  const [description, setDescription] = useState(task?.description ?? "");
+  const [title, setTitle] = useState(task?.title ?? initialDraft?.title ?? "");
+  const [description, setDescription] = useState(task?.description ?? initialDraft?.description ?? "");
   const [categoryId, setCategoryId] = useState<number | null>(task?.category_id ?? null);
   const [priority, setPriority] = useState<Priority>(task?.priority ?? "medium");
-  const [dueInput, setDueInput] = useState(utcIsoToLocalInput(task?.due_at ?? null));
+  const [dueInput, setDueInput] = useState(initialDraft?.dueInput ?? utcIsoToLocalInput(task?.due_at ?? null));
+  const [sourceUrl, setSourceUrl] = useState(task?.source_url ?? initialDraft?.source_url ?? "");
   const [reminders, setReminders] = useState<number[]>(task?.reminders ?? state.settings.default_reminder_offsets);
   /** 自定义提醒输入框存在未添加内容（保存前须先添加或清空） */
   const [reminderDraft, setReminderDraft] = useState(false);
@@ -61,6 +66,10 @@ export default function TaskFormModal({ task, onClose, notice }: TaskFormModalPr
       setError(t.errors.reminderDraftPending);
       return;
     }
+    let source: string | null = null;
+    try { if(sourceUrl.trim())source=normalizeArticleUrl(sourceUrl); }
+    catch {setError(tr("请粘贴有效的网页或微信文章链接。"));return;}
+    if(dueInput && !Number.isFinite(new Date(dueInput).getTime())) {setError(tr("请填写有效的截止日期。"));return;}
     inFlight.current = true;
     setSaving(true);
     // 截止未动 → 传回原始 UTC（保秒、防 DST 偏移）；动了 → 按本地重新解析
@@ -68,6 +77,7 @@ export default function TaskFormModal({ task, onClose, notice }: TaskFormModalPr
     const input: TaskInput = {
       title: name,
       description: description.trim(),
+      source_url: source,
       category_id: categoryId,
       priority,
       due_at: dueAt,
@@ -107,9 +117,10 @@ export default function TaskFormModal({ task, onClose, notice }: TaskFormModalPr
   };
 
   return (
-    <Modal open title={task ? t.task.edit : t.task.create} onClose={onClose} width={520}>
+    <Modal open title={task ? t.task.edit : initialDraft ? tr("确认导入待办") : t.task.create} onClose={onClose} width={520}>
       <div className="flex flex-col gap-3.5">
         {notice}
+        {initialDraft && <p className="rounded-lg bg-[var(--accent-soft)] p-3 text-xs leading-relaxed">{tr("请核对关键日期、分类与提醒，点击保存才会创建任务。")}</p>}
         <div>
           <label className="mb-1 block text-[12px] font-medium text-[var(--text-secondary)]">{t.task.title} *</label>
           <input
@@ -137,6 +148,13 @@ export default function TaskFormModal({ task, onClose, notice }: TaskFormModalPr
           />
         </div>
 
+        <div>
+          <label htmlFor="task-source-url" className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">{tr("原文链接")}</label>
+          <div className="flex items-center gap-1">
+            <input id="task-source-url" className="field-input min-w-0" value={sourceUrl} maxLength={4096} placeholder="https://…（网页或微信推文）" onChange={e=>setSourceUrl(e.target.value)}/>
+            {sourceUrl && <Button size="sm" onClick={()=>void api.openArticle(sourceUrl).catch(e=>setError(String(e)))} title={tr("查看原文网页")}><ExternalLink size={14}/></Button>}
+          </div>
+        </div>
         <div className="grid grid-cols-2 gap-3">
           <div>
             <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">{t.task.category}</label>

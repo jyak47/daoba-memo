@@ -63,6 +63,8 @@ pub struct Task {
     pub id: i64,
     pub title: String,
     pub description: String,
+    #[serde(default)]
+    pub source_url: Option<String>,
     pub category_id: Option<i64>,
     pub priority: Priority,
     pub status: TaskStatus,
@@ -81,6 +83,8 @@ pub struct Task {
 pub struct TaskInput {
     pub title: String,
     pub description: String,
+    #[serde(default)]
+    pub source_url: Option<String>,
     pub category_id: Option<i64>,
     pub priority: Priority,
     pub due_at: Option<String>,

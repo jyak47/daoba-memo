@@ -60,13 +60,11 @@ async function waitForDbPath() {
 }
 
 describe("SettingsPanel 默认提醒", () => {
-  it("保存失败可见，玻璃关闭后禁用不透明度", async () => {
-    mocks.settings!.glass_enabled = false;
+  it("主题设置保存失败时显示错误", async () => {
     mocks.updateSettings.mockRejectedValueOnce(new Error("disk full"));
     render(<SettingsPanel />);
     await waitForDbPath();
-    expect((screen.getByRole("slider") as HTMLInputElement).disabled).toBe(true);
-    await userEvent.click(screen.getByRole("switch", { name: t.settings.glass }));
+    await userEvent.click(screen.getByRole("button", { name: t.settings.themeLight }));
     expect((await screen.findByRole("alert")).textContent).toContain("保存设置失败");
   });
   it("居中弹窗开关独立保存，不改变系统通知", async () => {

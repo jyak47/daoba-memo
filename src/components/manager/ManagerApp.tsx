@@ -15,6 +15,7 @@ import {
   Settings as SettingsIcon,
   AlarmClockOff,
   Trash2,
+  FileDown,
 } from "lucide-react";
 import { useAppData } from "@/hooks/useAppData";
 import { useNow } from "@/hooks/useNow";
@@ -27,6 +28,9 @@ import CategoryManager from "@/components/manager/CategoryManager";
 import TrashPanel from "./TrashPanel";
 import SettingsPanel from "@/components/manager/SettingsPanel";
 import TaskFormModal from "@/components/manager/TaskFormModal";
+
+import ArticleImportModal from "./ArticleImportModal";
+import type { ArticleDraft } from "@/utils/articleImport";
 
 type ViewId =
   | { kind: "all" }
@@ -48,11 +52,13 @@ export default function ManagerApp() {
   const [sortKey, setSortKey] = useState<SortKey>("due_asc");
   const [editingTask, setEditingTask] = useState<Task | null>(null);
   const [creating, setCreating] = useState(false);
+  const [importing, setImporting] = useState(false);
+  const [articleDraft, setArticleDraft] = useState<ArticleDraft | undefined>();
   const {request,clearRequest}=useManagerNavigation();
   const navigationHandled=useRef(0);
   const [navigationError,setNavigationError]=useState("");
   useEffect(()=>{
-    if(!request || creating || editingTask || request.id<=navigationHandled.current)return;
+    if(!request || creating || editingTask || importing || request.id<=navigationHandled.current)return;
     let cancelled=false;
     if(request.target.view==="settings"){
       navigationHandled.current=request.id;setNavigationError("");setView({kind:"settings"});clearRequest(request.id);
@@ -67,7 +73,7 @@ export default function ManagerApp() {
       }).catch(e=>{if(!cancelled){navigationHandled.current=request.id;clearRequest(request.id);setNavigationError(String(e));}});
     }
     return()=>{cancelled=true;};
-  },[request,creating,editingTask]);
+  },[request,creating,editingTask,importing]);
 
   // 视图过滤/排序按分钟粒度重算（跨日边界正确），不随每秒 tick 重算
   const nowMinute = Math.floor(now / 60000);
@@ -161,12 +167,11 @@ export default function ManagerApp() {
       {/* 左侧导航 */}
       <aside className="flex w-[176px] shrink-0 flex-col border-r border-[var(--glass-border)] bg-[var(--surface-overlay)]">
         <div className="flex h-[52px] items-center gap-2 px-4">
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-[#6366f1] to-[#8b5cf6] text-white">
-            <ListTodo size={15} strokeWidth={2.4} />
-          </div>
-          <span className="text-[13px] font-semibold">CheckIt</span>
+          <img src="/brand-icon.png" alt="" className="h-8 w-8 shrink-0 rounded-xl border border-[var(--glass-border)] bg-white object-cover" />
+          <span className="text-[13px] font-semibold">刀疤备忘录</span>
         </div>
 
+        <button type="button" onClick={()=>setImporting(true)} className="mx-2 mb-2 flex items-center gap-2 rounded-lg border border-[var(--glass-border)] px-3 py-2 text-xs text-[var(--accent-text)] hover:bg-[var(--accent-soft)]"><FileDown size={14}/>{tr("导入推文 / 网页")}</button>
         <nav className="min-h-0 flex-1 overflow-y-auto px-2 py-1">
           {navItems.map(({ key, icon: Icon, label, count, active, onClick }) => (
             <button
@@ -262,9 +267,11 @@ export default function ManagerApp() {
         )}
       </main>
 
+      {importing && <ArticleImportModal onClose={()=>setImporting(false)} onContinue={draft=>{setArticleDraft(draft);setImporting(false);setEditingTask(null);setCreating(true);}}/>}
       {(creating || editingTask) && (
         <TaskFormModal
           task={editingTask}
+          initialDraft={articleDraft}
           notice={request ? <div role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--glass-border)] p-3 text-xs">
             <span>{tr("请先完成或关闭当前编辑，随后将打开请求的页面。")}</span>
             <button type="button" onClick={()=>clearRequest(request.id)}>{tr("取消跳转")}</button>
@@ -272,6 +279,7 @@ export default function ManagerApp() {
           onClose={() => {
             setCreating(false);
             setEditingTask(null);
+            setArticleDraft(undefined);
           }}
         />
       )}

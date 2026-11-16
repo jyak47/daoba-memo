@@ -3,21 +3,21 @@
 /* Tailwind v4：基于类的深色模式切换（由 useTheme 控制 .dark） */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* ===== CheckIt 设计令牌 ===== */
+/* ===== 刀疤备忘录 设计令牌 ===== */
 :root {
   /* 玻璃面板底色不透明度（由设置动态写入；只影响背景，不影响文字/图标） */
   --glass-opacity: 0.35;
 
   /* 面板底色：深色玻璃 / 浅色玻璃（半透明，配合系统原生 Acrylic 模糊） */
-  --glass-bg: rgba(24, 26, 34, var(--glass-opacity));
-  --glass-bg-strong: rgba(24, 26, 34, calc(var(--glass-opacity) + 0.25));
+  --glass-bg: rgba(35, 33, 30, var(--glass-opacity));
+  --glass-bg-strong: rgba(35, 33, 30, calc(var(--glass-opacity) + 0.25));
 
   /* 内容承托层：叠加在玻璃底色之上，保证任意桌面背景下文字可读。
      随透明度设置轻微变化（保留用户语义），但保留下限，避免低透明度时
      亮色壁纸把深色主题文字吞没。 */
-  --surface-canvas: rgba(18, 20, 27, calc(0.74 + var(--glass-opacity) * 0.16));
-  --surface-overlay: rgba(22, 24, 32, 0.94);
-  --widget-surface-bg: #30333a;
+  --surface-canvas: rgba(28, 27, 25, calc(0.74 + var(--glass-opacity) * 0.16));
+  --surface-overlay: rgba(38, 36, 33, 0.96);
+  --widget-surface-bg: #34312d;
   --surface-card: rgba(255, 255, 255, 0.07);
   --surface-input: rgba(8, 10, 16, 0.45);
   --surface-hover: rgba(255, 255, 255, 0.08);
@@ -27,22 +27,21 @@
   --glass-highlight: rgba(255, 255, 255, 0.07);
 
   /* 文字三级：不透明色，避免与半透明背景叠加后继续衰减 */
-  --text-primary: #f2f4fa;
-  --text-secondary: #d7dce9;
-  --text-muted: #c9d0df;
-  --text-disabled: #a3aabf;
+  --text-primary: #fbf2e5;
+  --text-secondary: #e3d9ca;
+  --text-muted: #d0c8bc;
+  --text-disabled: #aaa397;
 
-  --accent: #6366f1;
-  --accent-hover: #7c7ff5;
-  --accent-soft: rgba(99, 102, 241, 0.22);
-  --accent-text: #ccd2ff;
+  --accent: #8fb4c8;
+  --accent-hover: #acd1e2;
+  --accent-soft: rgba(143, 180, 200, 0.18);
+  --accent-text: #c5e3ef;
 
   /* 主按钮专用令牌：与装饰性强调色解耦（改 accent 不再连带影响按钮文字对比度）。
-     白色前景在默认/悬停/按下三种状态下均 ≥ 4.5:1（不透明色直接计算）：
-     bg 4.93 / hover 4.56 / active 6.02 */
-  --btn-primary-bg: #5a5df0;
-  --btn-primary-hover: #6164f1;
-  --btn-primary-active: #4a4de5;
+     白色前景在默认、悬停与按下状态保持清晰。 */
+  --btn-primary-bg: #385b6b;
+  --btn-primary-hover: #426879;
+  --btn-primary-active: #2a4958;
   --btn-primary-text: #ffffff;
 
   --urgent: #f87171;
@@ -66,34 +65,34 @@
 }
 
 html:not(.dark) {
-  --glass-bg: rgba(246, 247, 251, var(--glass-opacity));
-  --glass-bg-strong: rgba(246, 247, 251, calc(var(--glass-opacity) + 0.2));
+  --glass-bg: rgba(249, 239, 224, var(--glass-opacity));
+  --glass-bg-strong: rgba(249, 239, 224, calc(var(--glass-opacity) + 0.2));
 
-  --surface-canvas: rgba(249, 250, 253, calc(0.88 + var(--glass-opacity) * 0.06));
-  --surface-overlay: rgba(252, 253, 255, 0.97);
-  --widget-surface-bg: #f6f7fb;
-  --surface-card: rgba(15, 20, 40, 0.05);
+  --surface-canvas: rgba(252, 246, 236, calc(0.88 + var(--glass-opacity) * 0.06));
+  --surface-overlay: rgba(255, 249, 239, 0.98);
+  --widget-surface-bg: #faf1e4;
+  --surface-card: rgba(86, 65, 40, 0.045);
   --surface-input: rgba(255, 255, 255, 0.85);
-  --surface-hover: rgba(20, 30, 60, 0.07);
-  --surface-active: rgba(20, 30, 60, 0.12);
+  --surface-hover: rgba(86, 65, 40, 0.065);
+  --surface-active: rgba(86, 65, 40, 0.1);
 
-  --glass-border: rgba(15, 20, 40, 0.14);
+  --glass-border: rgba(51, 43, 32, 0.18);
   --glass-highlight: rgba(255, 255, 255, 0.7);
 
-  --text-primary: #151824;
-  --text-secondary: #343a4d;
-  --text-muted: #4b5164;
-  --text-disabled: #6b7284;
+  --text-primary: #28231e;
+  --text-secondary: #514638;
+  --text-muted: #655b4e;
+  --text-disabled: #797064;
 
-  --accent: #4f46e5;
-  --accent-hover: #6366f1;
-  --accent-soft: rgba(79, 70, 229, 0.14);
-  --accent-text: #4338ca;
+  --accent: #355b70;
+  --accent-hover: #8fb4c8;
+  --accent-soft: rgba(123, 176, 202, 0.2);
+  --accent-text: #26495d;
 
-  /* 主按钮：白字 bg 6.29 / hover 4.56 / active 7.90（均 ≥ 4.5:1） */
-  --btn-primary-bg: #4f46e5;
-  --btn-primary-hover: #6164f1;
-  --btn-primary-active: #4338ca;
+  /* 深蓝主按钮配白字，与浅蓝装饰色区分，保证文字清晰。 */
+  --btn-primary-bg: #355b70;
+  --btn-primary-hover: #426879;
+  --btn-primary-active: #26495d;
   --btn-primary-text: #ffffff;
 
   --urgent-text: #991b1b;
@@ -109,11 +108,11 @@ html:not(.dark) {
 
 /* 关闭玻璃效果时的不透明降级背景 */
 html.no-glass {
-  --glass-bg: rgb(24, 26, 34);
-  --glass-bg-strong: rgb(32, 35, 46);
+  --glass-bg: rgb(35, 33, 30);
+  --glass-bg-strong: rgb(43, 40, 35);
 }
 html.no-glass:not(.dark) {
-  --glass-bg: rgb(246, 247, 251);
+  --glass-bg: rgb(249, 239, 224);
   --glass-bg-strong: rgb(255, 255, 255);
 }
 
@@ -190,7 +189,7 @@ textarea {
 
 /* ===== 贴边收纳球 =====
  * 原生窗口本身就是 40×40 逻辑像素圆圈，圆圈外没有可点击的透明区域。
- * 独立雾紫色板，深浅主题下都保持白字对比度，0/9/99/99+ 均不裁切。
+ * 独立深蓝色板，深浅主题下都保持白字对比度，0/9/99/99+ 均不裁切。
  * 不使用外描边/外阴影或整体放大，避免 40px 原生窗口边缘出现裁切白框。 */
 .dock-bubble {
   -webkit-app-region: no-drag;
@@ -202,8 +201,8 @@ textarea {
   outline: none;
   color: #ffffff;
   background:
-    radial-gradient(ellipse at 28% 18%, #7b6691 0%, transparent 65%),
-    linear-gradient(145deg, #756087 8%, #655178 62%, #544364 100%);
+    radial-gradient(ellipse at 28% 18%, #5e8191 0%, transparent 65%),
+    linear-gradient(145deg, #466a7b 8%, #385a6b 62%, #2b4756 100%);
   box-shadow: inset 0 -2px 4px rgba(35, 23, 46, 0.16);
   cursor: pointer;
   touch-action: none;
@@ -219,7 +218,7 @@ textarea {
 }
 
 .dock-bubble:focus-visible {
-  outline: 2px solid #d9c7ef;
+  outline: 2px solid #c5e3ef;
   outline-offset: -4px;
 }
 
@@ -319,5 +318,11 @@ textarea {
    不依赖 !important，也不靠工具类猜最终值。 */
 .field-input-compact {
   padding: 3px 8px;
+  font-size: 12px;
+}
+
+/* 与基础输入框同层覆盖 padding，给放大镜与输入文字留出独立空间。 */
+.field-input-search {
+  padding: 4px 10px 4px 30px;
   font-size: 12px;
 }

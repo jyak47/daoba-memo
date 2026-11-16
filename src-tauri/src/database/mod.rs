@@ -1,7 +1,7 @@
 //! SQLite 数据库模块：连接管理、迁移、CRUD。
 //!
 //! 设计要点：
-//! - 数据库文件位于操作系统应用数据目录（tauri > app_data_dir），绝不写安装目录
+//! - 安装版数据库位于系统应用数据目录；便携版数据库位于 exe 同目录 Data
 //! - 使用 WAL 模式支持多窗口并发读写
 //! - 全部查询使用参数绑定，杜绝 SQL 注入
 //! - 日期统一存储 RFC3339 UTC 字符串
@@ -108,7 +108,7 @@ impl Database {
             |row| row.get(0),
         )?;
 
-        if current > 0 && current < 6 && path != Path::new(":memory:") {
+        if current > 0 && current < 7 && path != Path::new(":memory:") {
             let directory = path.parent().unwrap_or(Path::new(".")).join("backups");
             backups::backup_connection(&conn, &directory, "before-upgrade")?;
         }
@@ -278,6 +278,10 @@ impl Database {
               INSERT INTO schema_migrations(version,applied_at) VALUES(6,strftime('%Y-%m-%dT%H:%M:%fZ','now')); COMMIT;")?;
         }
 
+        if current < 7 {
+            conn.execute_batch("BEGIN; ALTER TABLE tasks ADD COLUMN source_url TEXT;
+                INSERT INTO schema_migrations(version,applied_at) VALUES(7,strftime('%Y-%m-%dT%H:%M:%fZ','now')); COMMIT;")?;
+        }
         Ok(())
     }
 
@@ -316,6 +320,7 @@ impl Database {
             id: row.get("id")?,
             title: row.get("title")?,
             description: row.get("description")?,
+            source_url: row.get("source_url")?,
             category_id: row.get("category_id")?,
             priority: Priority::parse(&priority).unwrap_or(Priority::Medium),
             status: if status == "completed" {
@@ -371,7 +376,7 @@ impl Database {
         params: &[&dyn rusqlite::ToSql],
     ) -> DbResult<Vec<Task>> {
         let sql = format!(
-            "SELECT id, title, description, category_id, priority, status, due_at, created_at, updated_at, completed_at
+            "SELECT id, title, description, source_url, category_id, priority, status, due_at, created_at, updated_at, completed_at
              FROM tasks {where_clause} ORDER BY
              CASE WHEN status = 'pending' THEN 0 ELSE 1 END,
              due_at IS NULL, due_at ASC, id ASC"
@@ -439,21 +444,26 @@ impl Database {
             return Err(DbError::Validation("任务名称不能为空".into()));
         }
         validate_due(&input.due_at)?;
+        let source_url = input.source_url.as_deref().map(str::trim).filter(|s| !s.is_empty());
+        if let Some(url) = source_url {
+            crate::articles::article_url(url).map_err(DbError::Validation)?;
+        }
         let reminders = normalize_reminder_offsets(&input.reminders);
         let now = now_iso();
 
         let mut conn = self.conn.lock();
         let tx = conn.transaction()?;
         tx.execute(
-            "INSERT INTO tasks (title, description, category_id, priority, status, due_at, created_at, updated_at)
-             VALUES (?1, ?2, ?3, ?4, 'pending', ?5, ?6, ?6)",
+            "INSERT INTO tasks (title, description, category_id, priority, status, due_at, created_at, updated_at, source_url)
+             VALUES (?1, ?2, ?3, ?4, 'pending', ?5, ?6, ?6, ?7)",
             rusqlite::params![
                 title,
                 input.description.trim(),
                 input.category_id,
                 input.priority.as_str(),
                 input.due_at,
-                now
+                now,
+                source_url
             ],
         )?;
         let id = tx.last_insert_rowid();
@@ -478,6 +488,10 @@ impl Database {
             return Err(DbError::Validation("任务名称不能为空".into()));
         }
         validate_due(&input.due_at)?;
+        let source_url = input.source_url.as_deref().map(str::trim).filter(|s| !s.is_empty());
+        if let Some(url) = source_url {
+            crate::articles::article_url(url).map_err(DbError::Validation)?;
+        }
         let reminders = normalize_reminder_offsets(&input.reminders);
         let now = now_iso();
 
@@ -493,9 +507,9 @@ impl Database {
             return Err(DbError::NotFound);
         }
         tx.execute(
-            "UPDATE tasks SET title = ?1, description = ?2, category_id = ?3, priority = ?4, due_at = ?5, updated_at = ?6
+            "UPDATE tasks SET title = ?1, description = ?2, category_id = ?3, priority = ?4, due_at = ?5, updated_at = ?6, source_url = ?8
              WHERE id = ?7",
-            rusqlite::params![title, input.description.trim(), input.category_id, input.priority.as_str(), input.due_at, now, id],
+            rusqlite::params![title, input.description.trim(), input.category_id, input.priority.as_str(), input.due_at, now, id, source_url],
         )?;
         tx.execute("DELETE FROM reminders WHERE task_id = ?1", [id])?;
         for &offset in &reminders {

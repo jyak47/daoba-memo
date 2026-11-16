@@ -384,7 +384,7 @@ impl ReminderEngine {
                 };
 
                 let content = NotificationContent {
-                    title: "CheckIt".to_string(),
+                    title: "刀疤备忘录".to_string(),
                     body: notification_body_localized(&task.title, due_at, started_at, &self.db.load_settings()?.language),
                 };
 
@@ -575,6 +575,7 @@ mod tests {
         TaskInput {
             title: title.into(),
             description: String::new(),
+            source_url: None,
             category_id: None,
             priority: Priority::Medium,
             due_at: due.map(|s| s.into()),
@@ -1405,7 +1406,7 @@ mod tests {
         let transport = FakeTransport::default();
         engine.deliver(&action, t0(), &transport).unwrap();
         let content = transport.last_content().unwrap();
-        assert_eq!(content.title, "CheckIt");
+        assert_eq!(content.title, "刀疤备忘录");
         assert_eq!(content.body, "「通知内容」59分钟后截止");
     }
 

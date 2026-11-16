@@ -1,6 +1,6 @@
 [package]
 name = "checkit"
-version = "0.6.0"
+version = "0.9.0"
 description = "Check it. Get it done. 玻璃态桌面任务管理与截止时间提醒工具"
 authors = ["CheckIt Contributors"]
 license = "MIT"
@@ -20,6 +20,8 @@ path = "src/main.rs"
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
+encoding_rs = "0.8"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"] }
 tauri = { version = "2", features = ["tray-icon", "image-png"] }
 # 单实例保护：第二次启动在 setup/数据库迁移/调度器之前被拦截。
 tauri-plugin-single-instance = "2"

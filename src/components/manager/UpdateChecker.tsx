@@ -35,11 +35,11 @@ export default function UpdateChecker() {
   }
 
   return <section className="mt-6 border-t border-[var(--glass-border)] pt-3 text-[12px]">
-    <div className="font-medium">CheckIt v{version}</div>
-    <p className="mt-1 text-[var(--text-secondary)]">{tr("手动检查 GitHub 正式版；下载后运行安装包完成更新，任务保留在本机。")}</p>
+    <div className="font-medium">刀疤备忘录 v{version}</div>
+    <p className="mt-1 text-[var(--text-secondary)]">{tr("本机定制开发版。此处仅检查上游 CheckIt 的公开版本；定制版更新请使用本地开发与打包入口。")}</p>
     <div className="mt-3 flex flex-wrap gap-2">
       <button type="button" disabled={busy} onClick={() => void check()} className="rounded-lg border border-[var(--glass-border)] px-3 py-2 disabled:opacity-50">{busy ? tr("正在检查…") : tr("检查更新")}</button>
-      <button type="button" onClick={() => { setError(""); void api.openReleasePage().catch(() => setError(tr("无法打开浏览器，请手动访问 github.com/Zane-up/CheckIt/releases/latest。"))); }} className="rounded-lg border border-[var(--glass-border)] px-3 py-2">{tr("打开官方下载页")}</button>
+      <button type="button" onClick={() => { setError(""); void api.openReleasePage().catch(() => setError(tr("无法打开浏览器，请手动访问 github.com/Zane-up/CheckIt/releases/latest。"))); }} className="rounded-lg border border-[var(--glass-border)] px-3 py-2">{tr("查看上游下载页")}</button>
     </div>
     <p role="status" className="mt-2 text-[var(--text-secondary)]">{message}</p>
     {error && <p role="alert" className="mt-2 text-[var(--urgent-text)]">{error}</p>}

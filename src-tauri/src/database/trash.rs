@@ -102,7 +102,7 @@ mod tests {
         let original = task(&db, now);
         db.conn
             .lock()
-            .execute_batch("DROP TABLE task_trash; DELETE FROM schema_migrations WHERE version=6;")
+            .execute_batch("ALTER TABLE tasks DROP COLUMN source_url; DROP TABLE task_trash; DELETE FROM schema_migrations WHERE version>=6;")
             .unwrap();
         drop(db);
         let db = Database::open(&path).unwrap();
@@ -124,6 +124,7 @@ mod tests {
         db.create_task(&TaskInput {
             title: "保留内容".into(),
             description: "原始描述".into(),
+            source_url: None,
             category_id: None,
             priority: Priority::High,
             due_at: Some(format_iso(now + chrono::Duration::minutes(10))),
@@ -199,7 +200,7 @@ mod tests {
         db.enqueue_popup(
             &action,
             &crate::notification::NotificationContent {
-                title: "CheckIt".into(),
+                title: "刀疤备忘录".into(),
                 body: "提醒".into(),
             },
         )

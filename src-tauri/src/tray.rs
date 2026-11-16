@@ -18,12 +18,12 @@ pub fn sync_language(app: &AppHandle, language: &str) {
         for (item,zh,en) in &texts.items { let _=item.set_text(if english {*en} else {*zh}); }
         let _=texts.pin.set_text(if english {"Always on top"} else {"窗口置顶"});
     }
-    if let Some(w)=app.get_webview_window("manager") {let _=w.set_title(if english {"CheckIt - Task manager"} else {"CheckIt - 任务管理"});}
-    if let Some(w)=app.get_webview_window("reminder") {let _=w.set_title(if english {"CheckIt - Task reminders"} else {"CheckIt · 任务提醒"});}
+    if let Some(w)=app.get_webview_window("manager") {let _=w.set_title(if english {"刀疤备忘录 - Task manager"} else {"刀疤备忘录 - 任务管理"});}
+    if let Some(w)=app.get_webview_window("reminder") {let _=w.set_title(if english {"刀疤备忘录 - Task reminders"} else {"刀疤备忘录 · 任务提醒"});}
 }
 
 pub fn setup_tray(app: &AppHandle) -> tauri::Result<()> {
-    let open_item = MenuItem::with_id(app, "open", "打开 CheckIt", true, None::<&str>)?;
+    let open_item = MenuItem::with_id(app, "open", "打开 刀疤备忘录", true, None::<&str>)?;
     let add_item = MenuItem::with_id(app, "add", "添加任务", true, None::<&str>)?;
     let manager_item = MenuItem::with_id(app, "manager", "任务管理", true, None::<&str>)?;
     let pinned = app
@@ -34,7 +34,7 @@ pub fn setup_tray(app: &AppHandle) -> tauri::Result<()> {
     app.manage(TrayPinItem(std::sync::Mutex::new(Some(pin_item.clone()))));
     let settings_item = MenuItem::with_id(app, "settings", "设置", true, None::<&str>)?;
     let separator = PredefinedMenuItem::separator(app)?;
-    let quit_item = MenuItem::with_id(app, "quit", "退出 CheckIt", true, None::<&str>)?;
+    let quit_item = MenuItem::with_id(app, "quit", "退出 刀疤备忘录", true, None::<&str>)?;
 
     let menu = Menu::with_items(
         app,
@@ -53,7 +53,7 @@ pub fn setup_tray(app: &AppHandle) -> tauri::Result<()> {
     let mut builder = TrayIconBuilder::with_id("main-tray")
         .menu(&menu)
         .show_menu_on_left_click(false)
-        .tooltip("CheckIt")
+        .tooltip("刀疤备忘录")
         .on_menu_event(|app, event| handle_menu(app, event.id().as_ref()))
         .on_tray_icon_event(|tray, event| {
             // 左键单击托盘图标 → 显示悬浮窗（同样走后台线程，规避主线程窗口操作）
@@ -79,7 +79,7 @@ pub fn setup_tray(app: &AppHandle) -> tauri::Result<()> {
     }
 
     builder.build(app)?;
-    app.manage(TrayTexts {items:vec![(open_item,"打开 CheckIt","Open CheckIt"),(add_item,"添加任务","Add task"),(manager_item,"任务管理","Task manager"),(settings_item,"设置","Settings"),(quit_item,"退出 CheckIt","Quit CheckIt")],pin:pin_item});
+    app.manage(TrayTexts {items:vec![(open_item,"打开 刀疤备忘录","Open 刀疤备忘录"),(add_item,"添加任务","Add task"),(manager_item,"任务管理","Task manager"),(settings_item,"设置","Settings"),(quit_item,"退出 刀疤备忘录","Quit 刀疤备忘录")],pin:pin_item});
     if let Ok(settings)=app.state::<crate::commands::CheckItState>().db.load_settings(){sync_language(app,&settings.language);}
     Ok(())
 }
