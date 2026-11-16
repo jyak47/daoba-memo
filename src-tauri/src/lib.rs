@@ -154,11 +154,13 @@ fn dispatch_action(
 /// 应用主入口
 pub fn run() {
     let mut context = tauri::generate_context!();
-    if let Some(directory) = storage::webview_directory() {
-        for window in &mut context.config_mut().app.windows {
-            window.data_directory = Some(directory.clone());
-        }
-    }
+    // Config-file dataDirectory only accepts relative paths under LocalAppData.
+    // Portable profiles require the explicit builder API with an absolute path.
+    let portable_windows = if storage::webview_directory().is_some() {
+        let windows = context.config().app.windows.iter().filter(|window| window.create).cloned().collect::<Vec<_>>();
+        for window in &mut context.config_mut().app.windows { window.create = false; }
+        windows
+    } else { Vec::new() };
     tauri::Builder::default()
         // 产品策略：单实例。必须最先注册，第二实例会在插件 setup 阶段
         // 转发唤醒请求并退出，不进入应用 setup（数据库迁移/托盘/调度器）。
@@ -181,10 +183,18 @@ pub fn run() {
             MacosLauncher::LaunchAgent,
             None,
         ))
-        .setup(|app| {
+        .setup(move |app| {
             // 诊断日志：先于数据库/调度器初始化，确保失败能够落盘并保留 HRESULT。
             if let Ok(log_dir) = storage::log_directory(app.handle()) {
                 diagnostics::init(&log_dir);
+            }
+
+            if let Some(directory) = storage::webview_directory() {
+                std::fs::create_dir_all(&directory)?;
+                for config in &portable_windows {
+                    tauri::WebviewWindowBuilder::from_config(app.handle(), config)?
+                        .data_directory(directory.clone()).build()?;
+                }
             }
 
             // 便携版使用 exe 旁边的 Data；安装版沿用系统应用数据目录。
